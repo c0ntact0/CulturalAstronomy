@@ -1,5 +1,8 @@
 # Testes Stellarium-Unity
 
+Versão Unity: 6000.4.7f1
+Versão Stellarium: 26.2
+
 ## Preparação
 
 Seguindo o README em https://github.com/Stellarium/stellarium-unity, foram realizados os seguintes passos:
