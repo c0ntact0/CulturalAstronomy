@@ -5,7 +5,7 @@
 Seguindo o README em https://github.com/Stellarium/stellarium-unity, foram realizados os seguintes passos:
 
 - Download do repositório em https://github.com/Stellarium/stellarium-unity;
-- Criado um novo projeto Unity;
+- Criado um novo projeto Unity (URP);
 - importado o package `stellarium-unity-spout-JSONobject-U2017-3.unitypackage` para o projeto;
 - Desativada a Main Camera e Directional Light;
 - Adicionados os prefabs Stellarium e PFSController à scene.
