@@ -4,39 +4,39 @@ Location latitude: 48.20000076293945
 Location altitude: 280
 Location name: Unity, Southern Europe
 Location planet: Earth
-Location local-sidereal-time: 14.114980286924062
+Location local-sidereal-time: 16.35376847412945
 Location Bortle Index: 8
-North panel luminance: 1
-East panel luminance: 1
-South panel luminance: 1
-West panel luminance: 1
-Top panel luminance: 1
-Bottom panel luminance: 1
+North panel luminance: 0
+East panel luminance: 0
+South panel luminance: 0
+West panel luminance: 0
+Top panel luminance: 0
+Bottom panel luminance: 0
 Stellarium Skybox lighting data:
 Vertical FoV: 90
-Horizontal FoV: 122.56186158334374
-Date (UTC): 2026-07-23T16:56:07
-Date: 2026-07-23T17:56:07
-JD: 2461245.20563799
-Sun Azimuth: 282.656410932867
-Sun Altitude: 15.681468457652674
-Sun Magnitude: -26.708026885986328
-Sun Magnitude (after extinction): -25.97730255126953
-Sun Longitude: 120.86280225853136
-Sun Size: 0.5248196953566057
-Moon Azimuth: 160.64259993796878
-Moon Altitude: 14.401501271042937
-Moon Phase: 0.7150108218193054
-Moon Phase angle: 64.53106854599635
-Moon illumination: 71.50108337402344
-Moon Magnitude: -11.14209270477295
-Moon Magnitude (after extinction): -10.349813461303711
-Moon Longitude: 236.3484590225489
-Moon Size: 0.4954654814570612
-Venus Azimuth: 237.38305773185087
-Venus Altitude: 33.46462779633382
-Venus Magnitude: -4.2188401222229
-Venus Magnitude (after extinction): -3.8570635318756104
-Venus Longitude: 165.30278162243965
-Atm. Luminance: 6278.5908203125
-Landscape Brightness: 0.949999988079071
+Horizontal FoV: 122.42218156866508
+Date (UTC): 2026-10-13T13:47:40
+Date: 2026-10-13T14:47:40
+JD: 2461327.0747712846
+Sun Azimuth: 230.23486457320047
+Sun Altitude: 20.584997843623615
+Sun Magnitude: -26.747013092041016
+Sun Magnitude (after extinction): -26.747013092041016
+Sun Longitude: 200.24464001379357
+Sun Size: 0.5343269651083368
+Moon Azimuth: 194.0987132556922
+Moon Altitude: 16.007265988346333
+Moon Phase: 0.08861341327428818
+Moon Phase angle: 145.36337088538662
+Moon illumination: 8.86134147644043
+Moon Magnitude: -7.068145751953125
+Moon Magnitude (after extinction): -7.068145751953125
+Moon Longitude: 234.34586605460674
+Moon Size: 0.5019329388363886
+Venus Azimuth: 212.58622048434646
+Venus Altitude: 14.715272140654122
+Venus Magnitude: -4.374433517456055
+Venus Magnitude (after extinction): -4.374433517456055
+Venus Longitude: 216.41774711753388
+Atm. Luminance: 0.0010000000474974513
+Landscape Brightness: 0.564789354801178
