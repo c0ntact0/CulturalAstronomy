@@ -1,10 +1,10 @@
 # Testes Stellarium-Unity
 
-Versão Unity: 6000.4.7f1
-Versão Stellarium: 26.2
-OS: MacOS Sequoia 15.7.7
-CPU: Apple M2 Pro
-RAM: 16 GB
+Versão Unity: 6000.4.7f1  
+Versão Stellarium: 26.2  
+OS: MacOS Sequoia 15.7.7  
+CPU: Apple M2 Pro  
+RAM: 16 GB  
 
 ## Preparação
 
