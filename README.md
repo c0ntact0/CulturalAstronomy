@@ -1,326 +1,268 @@
-# Testes Stellarium-Unity
+# CulturalAstronomy
 
-Versão Unity: 6000.4.7f1  
-Versão Stellarium: 26.2  
-OS: MacOS Sequoia 15.7.7  
-CPU: Apple M2 Pro  
-RAM: 16 GB  
+Aplicação de exploração de património cultural e simulação astronómica com Unity e Stellarium, desenvolvida no âmbito do Trabalho Final de Mestrado (TFM) «Multimédia para astronomia cultural com Stellarium e Unity», no Instituto Superior de Engenharia de Lisboa (ISEL).
 
-## Preparação
+**Estado:** protótipo em desenvolvimento — integração astronómica funcional em macOS; integração do terreno georreferenciado ainda por realizar.
 
-Seguindo o README em https://github.com/Stellarium/stellarium-unity, foram realizados os seguintes passos:
+## Objetivos
 
-- Download do repositório em https://github.com/Stellarium/stellarium-unity;
-- Criado um novo projeto Unity (URP);
-- importado o package `stellarium-unity-spout-JSONobject-U2017-3.unitypackage` para o projeto;
-- Desativada a Main Camera e Directional Light;
-- Adicionados os prefabs Stellarium e PFSController à scene.
+- Explorar monumentos e paisagens culturais num ambiente tridimensional interativo.
+- Representar o céu para diferentes localizações, datas e horas através do Stellarium, sem implementar um motor astronómico próprio.
+- Relacionar a posição dos astros e a iluminação com a geometria e orientação dos monumentos.
+- Permitir a inclusão de vários monumentos numa mesma cena e validar a coerência espacial e astronómica da representação.
 
-Alguns erros de compilação impediam os scripts dos prefabs de serem lidos. Foi necessário corrigir esses erros.
+O Cromeleque dos Almendres é o primeiro caso de estudo, não uma limitação da arquitetura da aplicação.
 
-### Erros de compilação
-- Assets/Spout/Scripts/SpoutReceiver.cs dava o erro
-    ```
-    Assets/Spout/Scripts/SpoutReceiver.cs(150,4): error CS0592: 
-    Attribute 'SerializeField' is not valid on this declaration type.
-    It is only valid on 'field' declarations.
-    ```
-    O problema era o uso de `[SerializeField]` no método `public string sharingName`. No inicio do script já existe 
-    ```csharp
-    [SerializeField]
-    private string _sharingName;
-    ```
-    Por isso foi retirado o `[SerializeField]` do método e considerado um erro dos autores.
+## Origem e organização do projeto
 
-Foram encontrados erros de assinatura nos seguintes scripts:
-- Assets/stellarium-unity/StelLight.cs
-    Em vez de
-    ```csharp
-    sunImpostorSphere = transform.Find(name: "LightImpostorSphere").gameObject;
-    ```
-    Deve ser
-    ```csharp
-    transform.Find("LightImpostorSphere").gameObject
-    ```
-- Assets/stellarium-unity/StreamingSkybox.cs
-    Em vez de
-    ```csharp
-    texture = new Texture2D(width: 512, height: 512, format: TextureFormat.BGRA32, mipmap: true, linear: false);
-    ```
-    A [documentação](https://docs.unity3d.com/6000.2/Documentation/ScriptReference/Texture2D-ctor.html) refere que a assinatura certa é:
-    ```csharp
-    public Texture2D(int width, int height, TextureFormat textureFormat = TextureFormat.RGBA32, bool mipChain = true, bool linear = false);
-    ```
-    Neste caso fica
-    ```csharp
-    texture = new Texture2D(512, 512, TextureFormat.BGRA32, true, false);
-    ```
-### Deprecated e erros devido a substituições
+O projeto foi iniciado a partir de uma cópia independente do Stellarium-Unity, preservando a implementação de base e a cena `SkyboxTest`. A nova cena `Exploration` destina-se à exploração de diferentes locais e monumentos. Os componentes originais são mantidos sempre que possível, com alterações incrementais e verificáveis.
 
-Todo o código original foi comentado e deixado nos scripts para referência futura.
-
-- Assets/stellarium-unity/StreamingSkybox.cs
-    ```csharp
-    uwr.chunkedTransfer = false;
-    ```
-    >'UnityWebRequest.chunkedTransfer' is obsolete: 'HTTP/2 and many HTTP/1.1 servers don't support this; we recommend leaving it set to false (default).'
-    
-    A linha foi comentada pois o default é `false`.
-    
-    ---
-    ```csharp
-    if (uwr.isNetworkError || uwr.isHttpError)
-    ```
-    
-    > 'UnityWebRequest.isNetworkError' is obsolete: 'UnityWebRequest.isNetworkError is deprecated. Use (UnityWebRequest.result == UnityWebRequest.Result.ConnectionError) instead.'
-
-    > 'UnityWebRequest.isHttpError' is obsolete: 'UnityWebRequest.isHttpError is deprecated. Use (UnityWebRequest.result == UnityWebRequest.Result.ProtocolError) instead.'
-    
-    Substituido por
-    ```csharp
-    if (uwr.result == UnityWebRequest.Result.ConnectionError || 
-                    uwr.result == UnityWebRequest.Result.ProtocolError)
-    ```
-
----
-
-- Assets/Spout/Scripts/Spout.cs
-
-    ```csharp
-    _instance = GameObject.FindObjectOfType<Spout>();
-    ```
-    > 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-
-    Substituido por
-    ```csharp
-    _instance = GameObject.FindAnyObjectByType<Spout>();
-    ```
----
-- Assets/stellarium-unity/StelController.cs
-
-    ```csharp
-    uwr.chunkedTransfer = false;
-    ```
-    > 'UnityWebRequest.chunkedTransfer' is obsolete: 'HTTP/2 and many HTTP/1.1 servers don't support this; we recommend leaving it set to false (default).'
-
-    Linha comentada
-
-    ---
-    ```csharp
-    if (uwr.isNetworkError)
-    ```
-    > 'UnityWebRequest.isNetworkError' is obsolete: 'UnityWebRequest.isNetworkError is deprecated. Use (UnityWebRequest.result == UnityWebRequest.Result.ConnectionError) instead.'
-
-    Substituido por
-    ```csharp
-    if (uwr.result == UnityWebRequest.Result.ConnectionError)
-    ```
-    ---
-    ```csharp
-    else if (uwr.isHttpError)
-    ```
-    > 'UnityWebRequest.isHttpError' is obsolete: 'UnityWebRequest.isHttpError is deprecated. Use (UnityWebRequest.result == UnityWebRequest.Result.ProtocolError) instead.'
-
-    Substituido por
-    ```csharp
-    else if (uwr.result == UnityWebRequest.Result.ProtocolError)
-    ```
-    ---
-    ```csharp
-    WWW www = new WWW(url);
-    yield return www;
-    JSONObject json2 = new JSONObject(www.text);
-    ```
-    > 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
-
-    Substituido por
-    ```csharp
-    UnityWebRequest www = UnityWebRequest.Get(url);
-    yield return www.SendWebRequest();
-    JSONObject json2 = new JSONObject(www.downloadHandler.text);
-    ```
-    Vale para qualquer inicialização de `UnityWebRequest` e `JSONObject`.
-
-    ---
-    ```csharp
-    if (www.isNetworkError || www.isHttpError)
-    ```
-    > 'UnityWebRequest.isNetworkError' is obsolete: 'UnityWebRequest.isNetworkError is deprecated. Use (UnityWebRequest.result == UnityWebRequest.Result.ConnectionError) instead.'
-
-    > 'UnityWebRequest.isHttpError' is obsolete: 'UnityWebRequest.isHttpError is deprecated. Use (UnityWebRequest.result == UnityWebRequest.Result.ProtocolError) instead.'
-
-    Substituido por
-    ```csharp
-    if (www.result == UnityWebRequest.Result.ConnectionError || 
-                    www.result == UnityWebRequest.Result.ProtocolError)
-    ```
-    ---
-    ```csharp
-    if (www.responseHeaders.Count > 0)
-    ```
-    > 'UnityWebRequest' does not contain a definition for 'responseHeaders' and no accessible extension method 'responseHeaders' accepting a first argument of type 'UnityWebRequest' could be found (are you missing a using directive or an assembly reference?)
-    
-    ```csharp
-    if (www.GetResponseHeaders().Count > 0)
-    ```
-    ---
-    ```csharp
-    foreach (KeyValuePair<string, string> entry in www.responseHeaders)
-    ```
-    > 'UnityWebRequest' does not contain a definition for 'responseHeaders' and no accessible extension method 'responseHeaders' accepting a first argument of type 'UnityWebRequest' could be found (are you missing a using directive or an assembly reference?)
-
-    Substituido por
-    ```csharp
-    foreach (KeyValuePair<string, string> entry in www.GetResponseHeaders())
-    ```
-
-    Vale para qualquer uso de `www.responseHeaders`.
-
-    ---
-
-- Assets/stellarium-unity/StelSkybox.cs
-
-    ```csharp
-    WWW www = new WWW("file://" + directory + filename);
-    yield return www;
-    ```
-    > 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
-
-    Substituido por
-    ```csharp
-    UnityWebRequest www = UnityWebRequest.Get("file://" + directory + filename);
-    yield return www.SendWebRequest();
-    ```
-    Vale para qualquer inicialização de `UnityWebRequest`.
-
-    ---
-
-    ```csharp
-    www.texture
-    ```
-
-    > 'UnityWebRequest' does not contain a definition for 'texture' and no accessible extension method 'texture' accepting a first argument of type 'UnityWebRequest' could be found (are you missing a using directive or an assembly reference?)
-
-    Substituido por
-    ```charp
-    DownloadHandlerTexture.GetContent(www)
-    ```
-    
-
-> NOTA: por vezes o objeto `UnityWebRequest` é instanciado como `uwr` outras como `www`, no entanto as substituições seguem a mesma lógica.
-
-Depois destas correções os scripts ficaram disponíveis no Inspector.
-
-### Running time errors
-
-Como os scripts ainda usam o sistema antigo de input:
-```csharp
-Input.GetKey(...)
-Input.GetKeyUp(...)
-KeyCode...
-```
-Foi necessário ativar;
-```
-Edit -> Project Settings -> Player
--> Other Settings
--> Configuration
--> Active Input Handling
--> Both
+```text
+Assets/
+├── CulturalAstronomy/
+│   ├── Astronomy/
+│   ├── Environments/
+│   │   └── Almendres/
+│   │       ├── Materials/
+│   │       ├── Models/
+│   │       ├── Prefabs/
+│   │       └── Textures/
+│   ├── Georeferencing/
+│   ├── Interaction/
+│   ├── Scenes/
+│   │   └── Exploration.unity
+│   ├── Scripts/
+│   ├── UI/
+│   └── Validation/
+│       └── Materials/
+└── StreamingAssets/
+    └── SkyBoxes/
+        ├── 1/
+        └── live/
 ```
 
-Mais tarde os scripts de controle devem ser re-implementados com a nova API.
+![Estrutura inicial do projeto CulturalAstronomy no Unity](images_readme/project_structure.png)
 
-## Teste com Skybox Mode
+As pastas funcionais reservam espaço para desenvolvimentos futuros; a sua existência não implica que todos os módulos estejam implementados.
 
-Para gerar as imagens do Skybox é necessário correr o script no Stellarium. A melhor forma é usar a Script Console que pode ser acedida através da tecla F12.
+## Arquitetura
 
-### Problema com a exportação do ficheiro unityData.txt
-
-O ficheiro de data, por omissão com o nome `unityData.txt`, não estava a aparecer na exportação, juntamente com os PNG. A pasta por omissão é `$HOME/Pictures/Stellatium`, mas para me certificar que os caminhos estavam corretos fiz as seguintes modificações:
-1. Criei a variável de ambiente `STEL_SKYBOX_DIR` usada no script;
-1. Mudei o código
-
-    ```js
-    core.output("Writing images to " + DIR);
-    core.output("Writing data to " + OUTPUT_DATA);
-    ```
-    para
-    ```js
-    core.debug("Writing images to " + DIR);
-    core.debug("Writing data to " + OUTPUT_DATA);
-    ```
-    De forma a serem visível os caminhos usados pelo script na janela de debug. 
-
-O debug demonstrou que os caminhos estavam corretos
-```console
-Writing images to /Users/rui/Pictures/Stellarium/
-Writing data to /Users/rui/Pictures/Stellarium//unityData.txt
+```mermaid
+flowchart TD
+    K[StelKeyboardTriggers / F11] --> C[StelController]
+    C -->|HTTP POST /api/scripts/run| S[Stellarium + Remote Control]
+    S --> B[skybox.ssc]
+    B --> F[6 PNG + unityData.txt]
+    F -->|FileSystemWatcher| T[StreamingSkybox]
+    T --> R[RenderSettings.skybox]
+    T -->|Dados astronómicos via StelController| L[StelLight / Light]
+    R --> V[Exploration]
+    L --> V
+    P[FPSController / FirstPersonCharacter] --> V
+    E[Geometria do ambiente] --> V
 ```
-no entanto o ficheiro de data continuava a não ser criado.
 
-A [documentação](https://stellarium.org/doc/26.0/classStelMainScriptAPI.html#a05987daccc5ca849f23f04b763f84fa0) diz que o método `saveOutputAs` guarda o ficheiro na mesma pasta do ficheiro `output.txt`. O ficheiro da origem [src/scripting/StelScriptOutput.cpp](https://github.com/Stellarium/stellarium/blob/master/src/scripting/StelScriptOutput.cpp) denota isso na [linha 61](https://github.com/Stellarium/stellarium/blob/master/src/scripting/StelScriptOutput.cpp#L61)
-```cpp
-const QFileInfo outputInfo(outputFile);
-const QDir dir=outputInfo.dir(); // will hold complete dirname
+A integração utiliza dois canais complementares: comunicação HTTP local para controlar o Stellarium e ficheiros para transferir a representação do céu e os dados de iluminação. O `skybox.ssc` suspende temporariamente a passagem do tempo durante a geração das faces, restaurando-a no final. O Unity carrega as imagens, aplica o material `Skybox/6 Sided` e atualiza a iluminação ambiental e direcional. Não existe transmissão contínua de vídeo neste modo; o céu é atualizado mediante nova geração da skybox.
+
+| Componente | Responsabilidade |
+|---|---|
+| `StelController.cs` | Comunicação Remote Control, localização, tempo e propriedades do Stellarium. |
+| `StreamingSkybox.cs` | Carregamento das seis faces, leitura dos dados e monitorização de `unityData.txt`. |
+| `skybox.ssc` | Geração das imagens e exportação dos dados astronómicos pelo Stellarium. |
+| `StelLight.cs` | Orientação e cor da luz direcional, iluminação ambiental, flares e disco solar auxiliar. |
+| `StelMouseZoom.cs` | Alteração do campo de visão da câmara. |
+| `StelKeyboardTriggers.cs` | Comandos de interação com o Stellarium. |
+| `FirstPersonController.cs` | Navegação, gravidade, colisões e orientação da câmara, com Unity Standard Assets. |
+| `StelGaze.cs` / `StelBackgroundMaterial.cs` | Funcionalidades associadas ao Spout, não utilizadas em `Exploration`. |
+
+A cena utiliza componentes da Universal Render Pipeline (URP). O pós-processamento da câmara permanece desativado durante os ensaios iniciais, para reduzir interferências visuais.
+
+## Configuração e execução (macOS)
+
+### Pré-requisitos
+
+- Unity Editor, na versão definida em `ProjectSettings/ProjectVersion.txt` do repositório, e dependências do projeto.
+- Stellarium instalado em `/Applications/Stellarium.app`.
+- Plugin Remote Control ativo no Stellarium, com servidor HTTP em `localhost:8090`.
+- Script `skybox.ssc` disponível no Stellarium (na instalação analisada: `/Applications/Stellarium.app/Contents/Resources/scripts/skybox.ssc`).
+
+### Arranque do Stellarium
+
+O script `run_stellarium_skybox_live.sh`, colocado na raiz do projeto Unity, define `STEL_SKYBOX_DIR` para a pasta de escrita das skyboxes. A versão proposta utiliza a localização do próprio script para evitar caminhos absolutos dependentes do utilizador:
+
+```bash
+#!/bin/bash
+set -e
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+STELLARIUM_BIN="/Applications/Stellarium.app/Contents/MacOS/stellarium"
+export STEL_SKYBOX_DIR="$PROJECT_DIR/Assets/StreamingAssets/SkyBoxes/live"
+[[ -d "$PROJECT_DIR/ProjectSettings" ]] || { echo "Unity project not found"; exit 1; }
+[[ -x "$STELLARIUM_BIN" ]] || { echo "Stellarium not found"; exit 1; }
+mkdir -p "$STEL_SKYBOX_DIR"
+exec "$STELLARIUM_BIN"
 ```
-No mesmo ficheiro, na [linha 74](https://github.com/Stellarium/stellarium/blob/master/src/scripting/StelScriptOutput.cpp#L74), temos o seguinte código
 
-```cpp
-qCWarning(Scripting) << "SCRIPTING CONFIGURATION ISSUE: You are trying to save to an absolutpathname or move up in directories.";
-qCWarning(Scripting) << "  To enable this, check the settings in the script console";
-qCWarning(Scripting) << "  or edit config.ini and set [scriptsflag_allow_write_absolute_path=true";
+A partir da raiz do projeto, com qualquer instância anterior do Stellarium encerrada:
+
+```bash
+chmod +x run_stellarium_skybox_live.sh
+./run_stellarium_skybox_live.sh
 ```
-Esta mensagem é enviada para o log do Stellarium e só pode ser acedida de duas formas:
 
-- Executando o binário da linha de comando;
-- Examinando o ficheiro de log (no caso do MacOS a localização é `~/Library/Application Support/Stellarium/log.txt`).
+O Unity lê a pasta através de `Application.streamingAssetsPath`, e não diretamente através de `STEL_SKYBOX_DIR`. Os diretórios de leitura e escrita devem coincidir. Foi corrigido um caminho que ainda apontava para o projeto de origem.
 
-Assim, correndo novamente o script, e examinando o log com
-```console
-tail -F ~/Library/Application\ Support/Stellarium/log.txt
+A disponibilidade da API pode ser verificada com:
+
+```bash
+curl -s 'http://localhost:8090/api/main/status'
 ```
-Verifica-se o output
-```console
-[    48.914][WARN] SCRIPTING CONFIGURATION ISSUE: You are trying to save to an absolute pathname or move up in directories.
-[    48.914][WARN]   To enable this, check the settings in the script console
-[    48.914][WARN]   or edit config.ini and set [scripts]/flag_allow_write_absolute_path=true
-```
-Nos settings da consola de scripting, verifiquei que existe um setting
-```
-Allow scripts to store output to arbitrary directories
-```
-Depois de ativar este setting o ficheiro `unityData.txt` passou a ser guardado na pasta `$HOME/Pictures/Stellatium`. Note-se também, que a pasta para o ficheiro `output.txt` é, no MacOS, `~/Library/Application Support/Stellarium/`.
 
-### Criação da Skybox estática para teste
+Na configuração macOS ensaiada, a geração dos PNG e de `unityData.txt` funcionou sem necessidade de alterar as permissões de scripting observadas. Caso ocorram erros de escrita, verificar a configuração do Stellarium e as permissões do diretório de saída.
 
-Neste modo não é necessária uma instância do Stellarium em execução. O script `StelController` pode ser desligado.
+### Execução no Unity
 
-1. Configurei o Stellarium para gerar screenshots de 512x512 pixeis como é pedido no ficheiro `Assets/stellarium-unity/StreamingSkybox.cs`;
-1. Fixei o Stellarium na data do meu nascimento. Neste caso 10-8-1970 às 23:00:00;
-1. Localização em Lisboa;
-1. Retirei o **Ground** e a **Atmosphere**;
-1. Mantive os pontos cardeais, os nomes dos planetas e das estrelas principais;
-1. Nos settings da Script Console
-    - Load scripts from the User Directory by default: OFF
-    - Close window when script runs: ON
-    - Clear output before script runs: ON
-    - Allow scripts to store screenshots to other directories: OFF
-    - Allow scripts to store output to arbitrary directories: ON
-    - Show screen message in WaitForKey() calls; ON
-1. Executei o script a partir da consola.
-1. Copiei os ficheiros gerados para `Assets/StreamingAssets/SkyBoxes/1`;
-1. Ao fazer play no Unity e pressionando a tecla 1 a Skybox aparece.
+1. Abrir `Assets/CulturalAstronomy/Scenes/Exploration.unity`.
+2. Confirmar que `Connect To Stellarium` está ativo, `Stel Port` é 8090, `Skybox Script Name` é `skybox.ssc` e `Default Skyname` é `live`.
+3. Configurar a localização no `StelController` e manter `Allow Spout` e `Spout Mode` desativados.
+4. Entrar em Play Mode e clicar na janela Game.
+5. Pressionar F11 para gerar e carregar uma nova skybox.
 
-### Teste de Skyboxes dinâmicas
+| Comando | Função |
+|---|---|
+| W/A/S/D ou setas | Navegação (eixos Horizontal/Vertical do controlador) |
+| Rato | Orientação da câmara |
+| Roda do rato | Zoom por alteração do FOV |
+| F8 / F9 | Recuar / avançar uma hora no Stellarium |
+| F11 | Solicitar nova skybox |
+| F12 | Alternância Spout, desativada em `Exploration` |
 
-1. Ativada a opção `Allow scripts to store screenshots to other directories` nos settings da Script console do Stellarium. Isto permite que as imagens da Skybox sejam enviadas para a diretoria configurada com a variável de ambiente `STEL_SKYBOX_DIR`; 
-1. Foi criado o script `run_stellarium_skybox_live.sh` que muda a variável de ambiente `STEL_SKYBOX_DIR` para a localização `Assets/StreamingAssets/SkyBoxes/live`. É necessário ter em consideração que, em running time com uma aplicação compilada, esta localização deverá estar dentro da pasta/package da aplicação;
-1. Conform instruções no script `Assets/stellarium-unity/StelController.cs`, foi gerada uma primeira Skybox no Stellarium;
-1. Conform instruções no script `Assets/stellarium-unity/StelController.cs`, foi ligado o plugin **Remote Control** no Stellarium, ativado o serviço com inicialização no arranque do Stellarium e confirmada a porta 8090 como porta de serviço;
-1. No Unity ativei o script `StelController`;
-1. Fiz play no Unity;
-1. Pressionando a tecla `F11` a Skybox é atualizada, pressionando a tecla `0` a nova Skybox é carregada no Unity.
+Após F8/F9, pressionar F11 para atualizar a representação visual do céu.
 
-## Spout Mode
+## Alterações à integração original
 
-Segundo os autores, este modo funciona apenas no Windows, pelo que não o posso testar em MacOS. De qualquer forma, não tem relevância para o conceito proposto.
+### Funcionamento sem Spout
+
+Como o modo Spout não é utilizado no ambiente macOS, foi introduzida a opção `allowSpout` em `StelController.cs`. A inicialização e a configuração do modo de visualização passaram a tolerar a ausência de `StelBackground`. O comando F12 foi condicionado à opção `allowSpout` em `StelKeyboardTriggers.cs`.
+
+Na cena `Exploration`, os objetos `Spout` e `StelBackground` e o componente `StelGaze` foram desativados. A câmara continua a utilizar a skybox. Os assets e packages originais não foram removidos: trata-se de independência de execução do Spout, não de eliminação completa das dependências de compilação. A compatibilidade com `SkyboxTest` foi confirmada nos testes reportados.
+
+### Navegação
+
+A ausência inicial de terreno fazia com que o observador caísse continuamente e a movimentação horizontal não fosse visualmente percetível, uma vez que a skybox não apresenta paralaxe translacional. A variação das coordenadas X/Z e a diminuição de Y confirmaram que o controlador e a gravidade estavam ativos. Foi criado um ambiente temporário com geometria e colliders para os ensaios seguintes.
+
+Ainda não foram aplicadas as propostas de ajuste de velocidade, altura do observador, FOV Kick, Head Bob e clipping planes. Com a configuração inicial (cápsula de 1.8 m centrada em Y=0 e câmara em Y=1.75), a altura nominal da câmara acima da base da cápsula é 2.65 m; a altura efetiva sobre o solo terá de ser medida.
+
+## Georreferenciação
+
+O cenário dos Almendres foi previamente desenvolvido em QGIS e Blender e utilizado em ensaios com Stellarium Scenery 3D. A integração desse modelo no Unity ainda não foi realizada.
+
+A convenção original do Stellarium-Unity, documentada em `StelGaze.cs` e coerente com a montagem das faces da skybox, é:
+
+| Direção | BlenderGIS | Stellarium-Unity (`North Angle = 0`) |
+|---|---|---|
+| Norte | +Y | +X |
+| Este | +X | −Z |
+| Cima | +Z | +Y |
+
+A correspondência pretendida é `(XUnity, YUnity, ZUnity) = (YBlender, ZBlender, -XBlender)`. Esta é uma relação entre referenciais, não uma instrução para aplicar cegamente uma transformação ao FBX: a conversão do exportador/importador precisa de ser verificada.
+
+Pretende-se manter um referencial comum EPSG:3763 (PT-TM06/ETRS89), com origem local para evitar coordenadas Unity desnecessariamente grandes. A correção da convergência meridiana deverá ser aplicada de forma consistente, através de `northAngle` (rotação da skybox e correção da iluminação), sem duplicar a correção na geometria. O sinal e o valor efetivos ainda carecem de validação. A localização astronómica do observador deverá ser distinguida da origem geométrica da cena, sobretudo quando forem incluídos locais afastados.
+
+## Validação experimental
+
+### Geração e atualização da skybox
+
+Em 21-12-2026 foi confirmada a escrita dos sete ficheiros no projeto CulturalAstronomy e a atualização visual no Unity. As datas de modificação registadas foram:
+
+| Ficheiro | Hora de modificação |
+|---|---|
+| `Unity1-north.png` | 15:11:42 |
+| `Unity2-east.png` | 15:11:44 |
+| `Unity3-south.png` | 15:11:45 |
+| `Unity4-west.png` | 15:11:47 |
+| `Unity5-top.png` | 15:11:48 |
+| `Unity6-bottom.png` | 15:11:49 |
+| `unityData.txt` | 15:11:50 |
+
+O intervalo entre a primeira imagem e o ficheiro de dados foi de 8 s, à resolução temporal do comando `stat`. Não corresponde à latência total do pedido F11. A ordem observada é compatível com a monitorização do ficheiro de dados para desencadear a atualização no Unity.
+
+### Ambiente de teste
+
+Foi criado um plano horizontal, quatro cubos coloridos para identificar os pontos cardeais e um pilar vertical de 5 m para testar a iluminação.
+
+![Ambiente temporário de validação](images_readme/test_environment.png)
+
+| Objeto | Posição (X, Y, Z) | Escala (X, Y, Z) | Cor |
+|---|---|---|---|
+| TestGround | (0, 0, 0) | (10, 1, 10) | Cinzento |
+| North | (10, 1, 0) | (1, 2, 1) | Vermelho |
+| East | (0, 1, −10) | (1, 2, 1) | Amarelo |
+| South | (−10, 1, 0) | (1, 2, 1) | Verde |
+| West | (0, 1, 10) | (1, 2, 1) | Azul |
+| ShadowTest | (5, 2.5, −5) | (0.5, 5, 0.5) | Cinzento |
+
+Valores de configuração definidos para o ensaio; não resultam de uma inspeção automática dos transforms. Os materiais dos cubos utilizam URP/Lit.
+
+### Iluminação solar e sombras
+
+Foram realizados três ensaios para 21-12-2026 (UTC), com latitude 38.55752945°, longitude −8.06124878°, altitude provisória de 280 m e `North Angle = 0°` como condição de referência. Uma troca inicial de latitude e longitude foi identificada através do `unityData.txt` e corrigida antes destes ensaios.
+
+Para um pilar vertical de altura *h* e terreno horizontal, o comprimento teórico da sombra é `L = h / tan(α)`, sendo α a altura solar. O azimute da sombra é `As = (A + 180°) mod 360°`, sendo A o azimute solar. Com o referencial adotado, `ΔX = L cos(As)` e `ΔZ = −L sin(As)`.
+
+| Hora UTC | Azimute solar (°) | Altura solar (°) | Azimute da sombra (°) | Comprimento teórico (m) | ΔX (m) | ΔZ (m) |
+|---|---:|---:|---:|---:|---:|---:|
+| 09:00 | 132.119 | 10.933 | 312.119 | 25.885 | 17.360 | 19.200 |
+| 12:00 | 172.154 | 27.630 | 352.154 | 9.552 | 9.463 | 1.304 |
+| 15:00 | 216.067 | 18.830 | 36.067 | 14.662 | 11.852 | −8.632 |
+
+Os azimutes e alturas solares foram extraídos dos resultados `unityData.txt` fornecidos em cada ensaio. Os restantes valores foram calculados a partir desses dados.
+
+| 09:00 UTC | 12:00 UTC | 15:00 UTC |
+|---|---|---|
+| ![Sombra às 09:00](images_readme/shadow_0900.png) | ![Sombra às 12:00](images_readme/shadow_1200.png) | ![Sombra às 15:00](images_readme/shadow_1500.png) |
+| Noroeste | Norte, ligeiramente a oeste | Nordeste |
+
+As capturas confirmam qualitativamente a alteração de direção e comprimento das sombras em função da hora. A sombra é mais longa de manhã e mais curta às 12:00, em coerência com os dados exportados. A orientação dos cubos permite verificar visualmente o referencial adotado.
+
+A comparação preliminar por píxeis apresentou comprimentos aproximados de 25.7 m, 9.4 m e 14.5 m, respetivamente. Estes valores não são medições instrumentais: os enquadramentos diferem, os limites das sombras são difusos e existe sobreposição com o cubo Norte no ensaio das 09:00. Não se estabelece uma precisão angular ou métrica certificada a partir destas capturas.
+
+O ensaio valida a coerência da transferência de dados do Stellarium para a iluminação Unity, não a precisão independente do motor astronómico do Stellarium.
+
+### Estado dos testes
+
+| Funcionalidade | Estado |
+|---|---|
+| Compilação e inicialização sem erros reportados | Validado |
+| Remote Control e geração de skyboxes (F11) | Validado |
+| Atualização de imagens e `unityData.txt` | Validado |
+| Rotação da câmara, zoom, deslocação e gravidade | Validado |
+| Desativação de F12 em Exploration | Validado |
+| Alteração da hora (F8/F9) | Validado |
+| Compatibilidade com SkyboxTest | Validado |
+| Atualização da iluminação e sombras | Validado qualitativamente |
+| Comprimento e orientação das sombras | Validação preliminar |
+| Colisões com terreno e obstáculos | Por confirmar formalmente |
+| Correspondência exata dos pontos cardeais na skybox | Por confirmar formalmente |
+| Ocultação do disco solar e lens flare | Por validar |
+| Convergência meridiana e terreno real | Por validar |
+
+## Limitações identificadas e trabalho futuro
+
+- **Validação quantitativa:** implementar `Assets/CulturalAstronomy/Validation/ShadowValidation.cs` para comparar o vetor da luz direcional com os valores solares exportados e projetar geometricamente a sombra, com exportação CSV. Esta medição não substitui a validação da sombra efetivamente renderizada.
+- **Precisão temporal e cultura numérica:** rever o uso de `float.Parse()` para o dia Juliano e a precisão de `JSONObject`; utilizar cultura invariante na leitura e escrita numérica. Um `float` tem espaçamento de cerca de seis horas para os dias Julianos atuais.
+- **Sincronização:** avaliar leituras concorrentes durante a escrita, pedidos HTTP assíncronos, dados temporais em cache e libertação de texturas/materiais. A localização exportada deverá ser verificada antes de aceitar uma nova skybox.
+- **Iluminação:** rever o vetor do `Physics.Raycast` de `StelLight`, que utiliza uma convenção diferente da orientação documentada; validar ocultação e flares. Avaliar o `LightImpostorSphere` a 250 m e o respetivo material Standard, especialmente perante terreno com vários quilómetros de extensão e URP.
+- **Navegação:** ajustar a altura de observação, velocidades e estabilização da câmara; validar colisões e limites de visualização.
+- **Cenário georreferenciado:** importar geometria e texturas dos Almendres, adaptar materiais e colliders, validar escala, origem e norte verdadeiro. Desativar a paisagem Guereins do Stellarium para evitar um horizonte duplicado.
+- **Expansão:** separar terreno, monumentos e metadados para permitir múltiplos locais na cena Exploration; comparar resultados com Stellarium Scenery 3D.
+- **Reprodutibilidade:** registar versões efetivas do software, configurações e dados de ensaio. Definir política Git para as skyboxes geradas dinamicamente, distinguindo-as de assets estáticos; evitar commits involuntários de dados transitórios.
+
+## Créditos e licenciamento
+
+A integração astronómica baseia-se nos Stellarium-Unity Bridge Tools, desenvolvidos por Georg Zotti (LBI ArchPro), John Fillwalk (IDIA Lab) e colaboradores, incluindo Neil Zehr e David Rodriguez, conforme os cabeçalhos dos scripts originais. A navegação utiliza Unity Standard Assets. O Stellarium fornece a simulação astronómica e o script de geração das skyboxes.
+
+Devem ser preservados os avisos de autoria e as licenças dos componentes originais. A licença global do novo repositório e os direitos de redistribuição dos modelos e texturas de terceiros deverão ser confirmados antes da publicação desses assets.
+
+## Estado de referência
+
+Documentação atualizada em 21 de dezembro de 2026, com base na análise dos scripts, configurações do Inspector e ensaios realizados no ambiente de desenvolvimento. As alterações propostas para etapas futuras não são apresentadas como funcionalidades já implementadas.
