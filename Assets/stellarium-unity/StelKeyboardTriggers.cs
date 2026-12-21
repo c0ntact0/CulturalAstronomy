@@ -68,7 +68,10 @@ public class StelKeyboardTriggers : MonoBehaviour
             if (Input.GetKeyUp(KeyCode.Alpha0)) streamingSkybox.SkyName = "live";
 #if !UNITY_WEBGL
             // Webgl builds will always have spout=0. Also, all F keys seem to go to the browser!
-            if (Input.GetKeyUp(KeyCode.F12)) controller.spoutMode = !controller.spoutMode;
+            if (Input.GetKeyUp(KeyCode.F12) && controller.allowSpout)
+            {
+                controller.spoutMode = !controller.spoutMode;
+            }
             if (Input.GetKeyUp(KeyCode.F11)) StartCoroutine(controller.UpdateSkyboxTiles());
             if (Input.GetKeyUp(KeyCode.F8)) StartCoroutine(controller.TimeMinus1h());
             if (Input.GetKeyUp(KeyCode.F9)) StartCoroutine(controller.TimePlus1h());

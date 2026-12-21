@@ -39,6 +39,8 @@ public class StelController : MonoBehaviour
     public enum Planet { Sun, Mercury, Venus, Earth, Moon, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto, Io, Europa, Ganymede, Callisto }
     public enum Bortle { Excellent = 1, TrulyDark, Rural, RuralSuburbanTransition, Suburban, BrightSuburban, SuburbanUrbanTransition, City, InnerCity }
 
+
+
 #if UNITY_WEBGL
     public readonly bool connectToStellarium = false; // WebGL version never connects to running Stellarium.
 #else
@@ -76,6 +78,8 @@ public class StelController : MonoBehaviour
     [Tooltip("A GameObject usually in a Canvas whose Text component gets updated with new timestring if needed.")]
     public GameObject guiTimeText;
 
+    [Tooltip("Allow the use of Spout in this scene.")]
+    public bool allowSpout = true;
     // 
     [Tooltip("Enable Spout at startup? If false, we should disable some communication like view direction changes, FoV changes.")]
     public bool spoutMode = false;
@@ -121,25 +125,40 @@ public class StelController : MonoBehaviour
     void Awake()
     {
 #if UNITY_WEBGL
-        oldSpoutMode = false;
-        spoutMode = false;
+    oldSpoutMode = false;
+    spoutMode = false;
 #else
+        if (!allowSpout)
+            spoutMode = false;
+
         oldSpoutMode = spoutMode;
-        stelBackground = GameObject.Find("StelBackground");
-        if (!stelBackground)
+
+        if (allowSpout)
         {
-            Debug.LogError("StelController: Cannot find StelBackground. Scene setup wrong!");
+            stelBackground = GameObject.Find("StelBackground");
+
+            if (!stelBackground)
+            {
+                Debug.LogWarning(
+                    "StelController: StelBackground not found. " +
+                    "Spout mode disabled."
+                );
+
+                allowSpout = false;
+                spoutMode = false;
+                oldSpoutMode = false;
+            }
         }
-        //        stelSkybox = gameObject.GetComponent<StelSkybox>();
-        //        if (!stelSkybox)
-        //        {
-        //            Debug.LogError("StelController: Cannot find StelSkybox. Scene setup wrong!");
-        //        }
 #endif
+
         streamingSkybox = gameObject.GetComponent<StreamingSkybox>();
+
         if (!streamingSkybox)
         {
-            Debug.LogError("StelController: Cannot find StreamingSkybox. Scene setup wrong!");
+            Debug.LogError(
+                "StelController: Cannot find StreamingSkybox. " +
+                "Scene setup wrong!"
+            );
         }
     }
 
@@ -154,37 +173,43 @@ public class StelController : MonoBehaviour
     private void ConfigureSpoutMode()
     {
 #if UNITY_WEBGL
-            Camera.main.clearFlags = CameraClearFlags.Skybox;
+    Camera.main.clearFlags = CameraClearFlags.Skybox;
 #else
-        if (connectToStellarium && spoutMode)
+        if (allowSpout &&
+            connectToStellarium &&
+            spoutMode &&
+            stelBackground != null)
         {
-            // direct view, no skybox
             Camera.main.clearFlags = CameraClearFlags.Depth;
             stelBackground.SetActive(true);
         }
         else
         {
-            // skybox mode
+            spoutMode = false;
+
             Camera.main.clearFlags = CameraClearFlags.Skybox;
-            stelBackground.SetActive(false);
+
+            if (stelBackground != null)
+                stelBackground.SetActive(false);
         }
 #endif
     }
 
     void Update()
     {
-        if (spoutMode != oldSpoutMode) // a switch has occurred
+        if (!allowSpout)
+            spoutMode = false;
+
+        if (spoutMode != oldSpoutMode)
         {
-            oldSpoutMode = spoutMode;
             ConfigureSpoutMode();
+            oldSpoutMode = spoutMode;
         }
-        //#if UNITY_WEBGL
+
         if (!jsonTime)
         {
-            //Debug.Log("StelController::Update()");
             StartCoroutine(UpdateStelJson());
         }
-        //#endif
     }
 
     public bool JsonIsValid()
