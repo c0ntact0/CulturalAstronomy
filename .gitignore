@@ -68,6 +68,10 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
+# Dynamically generated Stellarium skyboxes
+/Assets/StreamingAssets/SkyBoxes/live/*
+!/Assets/StreamingAssets/SkyBoxes/live/.gitkeep
+
 # ==================================================
 # macOS
 # ==================================================
@@ -144,3 +148,4 @@ CULTURAL_ASTRONOMY.code-workspace
 
 /Assets/Teste/
 /Assets/Teste.meta
+
