@@ -402,11 +402,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 114167103852578126, guid: f1c328411d517084796186a8a11d7919, type: 3}
       propertyPath: latitude
-      value: -8.061249
+      value: 38.55753
       objectReference: {fileID: 0}
     - target: {fileID: 114167103852578126, guid: f1c328411d517084796186a8a11d7919, type: 3}
       propertyPath: longitude
-      value: 38.557533
+      value: -8.061249
       objectReference: {fileID: 0}
     - target: {fileID: 114167103852578126, guid: f1c328411d517084796186a8a11d7919, type: 3}
       propertyPath: m_Enabled
