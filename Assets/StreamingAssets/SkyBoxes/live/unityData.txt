@@ -4,7 +4,7 @@ Location latitude: 48.20000076293945
 Location altitude: 280
 Location name: Unity, Southern Europe
 Location planet: Earth
-Location local-sidereal-time: 16.35376847412945
+Location local-sidereal-time: 20.62972604094307
 Location Bortle Index: 8
 North panel luminance: 0
 East panel luminance: 0
@@ -15,28 +15,28 @@ Bottom panel luminance: 0
 Stellarium Skybox lighting data:
 Vertical FoV: 90
 Horizontal FoV: 122.42218156866508
-Date (UTC): 2026-10-13T13:47:40
-Date: 2026-10-13T14:47:40
-JD: 2461327.0747712846
-Sun Azimuth: 230.23486457320047
-Sun Altitude: 20.584997843623615
-Sun Magnitude: -26.747013092041016
-Sun Magnitude (after extinction): -26.747013092041016
-Sun Longitude: 200.24464001379357
-Sun Size: 0.5343269651083368
-Moon Azimuth: 194.0987132556922
-Moon Altitude: 16.007265988346333
-Moon Phase: 0.08861341327428818
-Moon Phase angle: 145.36337088538662
-Moon illumination: 8.86134147644043
-Moon Magnitude: -7.068145751953125
-Moon Magnitude (after extinction): -7.068145751953125
-Moon Longitude: 234.34586605460674
-Moon Size: 0.5019329388363886
-Venus Azimuth: 212.58622048434646
-Venus Altitude: 14.715272140654122
-Venus Magnitude: -4.374433517456055
-Venus Magnitude (after extinction): -4.374433517456055
-Venus Longitude: 216.41774711753388
+Date (UTC): 2026-12-17T13:47:57
+Date: 2026-12-17T13:47:57
+JD: 2461392.074970347
+Sun Azimuth: 220.2942442924509
+Sun Altitude: 8.32442906712249
+Sun Magnitude: -26.776987075805664
+Sun Magnitude (after extinction): -26.776987075805664
+Sun Longitude: 265.62933373565096
+Sun Size: 0.5417539449706109
+Moon Azimuth: 121.29430614420657
+Moon Altitude: 27.38361753356642
+Moon Phase: 0.5371792316436768
+Moon Phase angle: 85.73563745390507
+Moon illumination: 53.71792221069336
+Moon Magnitude: -10.543916702270508
+Moon Magnitude (after extinction): -10.543916702270508
+Moon Longitude: 359.75316967707437
+Moon Size: 0.5170182394597834
+Venus Azimuth: 262.59031567997295
+Venus Altitude: -9.505011664975108
+Venus Magnitude: -4.7235307693481445
+Venus Magnitude (after extinction): -4.7235307693481445
+Venus Longitude: 220.00606888486774
 Atm. Luminance: 0.0010000000474974513
-Landscape Brightness: 0.564789354801178
+Landscape Brightness: 0.357107549905777
