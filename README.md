@@ -266,3 +266,7 @@ Devem ser preservados os avisos de autoria e as licenças dos componentes origin
 ## Estado de referência
 
 Documentação atualizada em 21 de dezembro de 2026, com base na análise dos scripts, configurações do Inspector e ensaios realizados no ambiente de desenvolvimento. As alterações propostas para etapas futuras não são apresentadas como funcionalidades já implementadas.
+
+## Documentação do desenvolvimento
+
+- [Implementação do modelo dos Almendres no Unity](model_implementation.md)
